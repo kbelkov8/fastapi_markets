@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ "Регистрация" if register else "Вход" }}{% endblock %}
+
+{% block content %}
+<form class="panel" method="post" action="{{ '/register' if register else '/api/login' }}">
+    <h1>{{ "Регистрация" if register else "Вход" }}</h1>
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+    <label for="username">Логин</label>
+    <input id="username" name="username">
+
+    <label for="password">Пароль</label>
+    <input id="password" type="password" name="password">
+
+    {% if register %}
+        <button>Зарегистрироваться</button>
+        <p><a href="/">Уже есть аккаунт? Войти</a></p>
+    {% else %}
+        <button>Войти</button>
+        <p><a href="/register">Создать аккаунт</a></p>
+    {% endif %}
+</form>
+{% endblock %}

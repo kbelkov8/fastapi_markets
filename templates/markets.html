@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% set admin = user.role == "admin" %}
+
+<div class="heading">
+    <h1>Магазины</h1>
+    {% if admin %}
+        <a class="button" href="/markets/new">Добавить магазин</a>
+    {% endif %}
+</div>
+
+<p id="message" role="status">
+    {% if not rows %}Магазинов пока нет.{% endif %}
+</p>
+
+<div class="table">
+    <table>
+        <tr>
+            <th>Название</th>
+            <th>Адрес</th>
+            <th>Часы работы</th>
+            {% if admin %}<th>Действия</th>{% endif %}
+        </tr>
+
+        {% for market in rows %}
+        <tr id="market-{{ market.id }}">
+            <td><a href="/markets/{{ market.id }}">{{ market.name }}</a></td>
+            <td>{{ market.adress }}</td>
+            <td>{{ market.operating_mode }}</td>
+            {% if admin %}
+                <td><button onclick="deleteMarket({{ market.id }})">Удалить</button></td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+{% if admin %}
+<script>
+async function deleteMarket(id) {
+    const message = document.getElementById("message");
+
+    try {
+        const response = await fetch("/api/markets/" + id, {method: "DELETE"});
+        if (response.redirected) {
+            window.location.href = response.url;
+            return;
+        }
+        if (!response.ok) {
+            throw new Error();
+        }
+
+        document.getElementById("market-" + id).remove();
+        message.className = "success";
+        message.textContent = document.querySelector("table td")
+            ? "Магазин удалён."
+            : "Магазин удалён. Магазинов пока нет.";
+    } catch {
+        message.className = "error";
+        message.textContent = "Не удалось удалить магазин.";
+    }
+}
+</script>
+{% endif %}
+{% endblock %}

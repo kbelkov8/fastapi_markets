@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Импорт CSV{% endblock %}
+
+{% block content %}
+<h1>Импорт магазинов</h1>
+{% if error == "notcsv" %}
+    <p class="error">Выберите файл CSV.</p>
+{% elif error == "big" %}
+    <p class="error">Файл больше 2 МБ.</p>
+{% elif error == "missing" %}
+    <p class="error">Выберите файл из списка.</p>
+{% elif selected in sources %}
+    <p class="success">Файл загружен. Нажмите «Обработать», чтобы добавить магазины.</p>
+{% endif %}
+
+<div class="panel">
+    <h2>Загрузка</h2>
+    <p>CSV до 2 МБ, кодировка UTF-8. Первая строка файла</p>
+    <code>name,adress,operating_mode</code>
+    <form method="post" action="/etl/upload" enctype="multipart/form-data">
+        <input type="file" name="file" accept=".csv" aria-label="Файл CSV" required>
+        <button>Загрузить</button>
+    </form>
+</div>
+
+<form class="panel" action="/etl/run" method="post">
+    <label for="source">Файл для обработки</label>
+    <select name="source" id="source">
+        {% for source in sources %}
+            <option value="{{ source }}" {% if source == selected %}selected{% endif %}>
+                {{ "Пример данных" if source == "sample" else source }}
+            </option>
+        {% endfor %}
+    </select>
+    <button>Обработать</button>
+</form>
+{% if runs %}
+    <h2>Последние загрузки</h2>
+    <div class="table">
+        <table>
+            <tr><th>Файл</th><th>Статус</th><th>Добавлено</th></tr>
+            {% for run in runs %}
+                <tr>
+                    <td>{{ run.source_filename }}</td>
+                    <td>
+                        {% if run.error %}
+                            <span class="error">{{ run.error }}</span>
+                        {% elif run.status == "finished" %}
+                            Готово
+                        {% else %}
+                            В работе
+                        {% endif %}
+                    </td>
+                    <td>{{ run.rows_extracted }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+    </div>
+{% endif %}
+{% endblock %}

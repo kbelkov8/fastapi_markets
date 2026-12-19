@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ "Редактирование" if market_id else "Новый магазин" }}{% endblock %}
+
+{% block content %}
+<a href="/markets">К списку магазинов</a>
+<form class="panel" method="post" action="{{ '/markets/' ~ market_id ~ '/edit' if market_id else '/markets' }}">
+    <h1>{{ self.title() }}</h1>
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <label for="name">Название</label>
+    <input id="name" name="name" minlength="2" maxlength="60" value="{{ market.name }}" required>
+
+    <label for="adress">Адрес</label>
+    <input id="adress" name="adress" minlength="8" maxlength="200" value="{{ market.adress }}" required>
+
+    <label for="hours">Часы работы</label>
+    <input id="hours" name="operating_mode" maxlength="11" value="{{ market.operating_mode }}"
+           placeholder="09:00-21:00" required>
+
+    <button>Сохранить</button>
+</form>
+{% endblock %}

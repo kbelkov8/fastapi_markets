@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ market.name }}{% endblock %}
+
+{% block content %}
+<a href="/markets">К списку магазинов</a>
+<div class="panel">
+    <h1>{{ market.name }}</h1>
+    {% if request.query_params.get('saved') == '1' %}
+        <p class="success">Магазин сохранён.</p>
+    {% endif %}
+    <p><b>Адрес</b> — {{ market.adress }}</p>
+    <p><b>Часы работы</b> — {{ market.operating_mode }}</p>
+    {% if user.role == "admin" %}
+        <a href="/markets/{{ market.id }}/edit">Редактировать</a>
+    {% endif %}
+</div>
+{% endblock %}
