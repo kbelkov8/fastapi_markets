@@ -3,7 +3,6 @@ from io import StringIO
 from datetime import datetime
 from pathlib import Path
 
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from app.database import BASE_DIR
 from app.models.etl_run import EtlRun
@@ -69,8 +68,6 @@ def run_etl(db: Session, path: Path, user_id: int):
         rows = parse_csv(path.read_bytes())
         db.add_all([Markets(**row.model_dump()) for row in rows])
         finish_run(db, run, len(rows), 0)
-    except IntegrityError:
-        fail_run(db, run, ValueError("Адрес повторяется"))
     except ValueError as error:
         fail_run(db, run, error)
     except OSError:
